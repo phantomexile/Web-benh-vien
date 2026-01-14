@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" th:href="@{/assets_admin/vendors/mdi/css/materialdesignicons.min.css}">
+    <link rel="stylesheet" th:href="@{/assets_admin/vendors/css/vendor.bundle.base.css}">
+    <link rel="stylesheet" th:href="@{/assets_admin/css/style.css}">
+    <link rel="shortcut icon" th:href="@{/assets_admin/images/favicon.ico}"/>
+    <style>
+        .btn {
+            font-size: 1rem;
+            padding: 0.6rem 1.2rem;
+        }
+    </style>
+</head>
+<body>
+<th:block th:replace="layout/admin-layout :: layout">
+    <th:block th:fragment="pageContent">
+        <div class="container mt-4">
+            <h3 class="mb-3">Quản lý người dùng</h3>
+
+            <div th:if="${param.add}" class="alert alert-success" role="alert">
+                Thêm tài khoản thành công!
+            </div>
+
+            <div th:if="${param.edit}" class="alert alert-success" role="alert">
+                Cập nhật tài khoản thành công!
+            </div>
+
+            <div th:if="${param.update}" class="alert alert-success" role="alert">
+                Cập nhật trạng thái thành công!
+            </div>
+
+            <div th:if="${param.delete}" class="alert alert-success" role="alert">
+                Xoá thành công!
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+                <form class="form-inline d-flex flex-wrap" method="get" th:action="@{/admin/user}">
+                    <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                        <div class="form-group mb-2">
+                            <input type="text" class="form-control" name="email" placeholder="Tìm kiếm..."
+                                   th:value="${email}">
+                        </div>
+                        <div class="form-group mb-2">
+                            <select class="form-control" name="role">
+                                <option value="">Tất cả vai trò</option>
+                                <option th:each="r : ${roles}"
+                                        th:value="${r.name}"
+                                        th:selected="${selectedRole == r.name}"
+                                        th:text="${r.name}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group mb-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Tìm kiếm</button>
+                        </div>
+                    </div>
+                </form>
+                <a class="btn btn-success btn-lg mb-2" th:href="@{/admin/user/add}">Thêm người dùng</a>
+            </div>
+
+            <!-- Bảng danh sách người dùng -->
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Email</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="user, iterStat : ${users}">
+                            <td th:text="${iterStat.index + 1}"></td>
+                            <td th:text="${user.email}"></td>
+                            <td th:text="${user.role.name}"></td>
+                            <td>
+                        <span th:text="${user.status == 1 ? 'Hoạt động' : 'Bị khóa'}"
+                              th:classappend="${user.status == 1} ? 'text-success' : 'text-danger'"></span>
+                            </td>
+                            <td>
+                                <button type="button" class="btn btn-info btn-lg"
+                                        data-bs-toggle="modal"
+                                        th:attr="data-bs-target='#userDetailModal__' + ${user.id}">
+                                    Chi tiết
+                                </button>
+
+                                <a class="btn btn-warning btn-lg" th:href="@{'/admin/user/edit/' + ${user.id}}"
+                                   th:if="${user.email != currentUserEmail}">Sửa</a>
+
+                                <form th:action="@{'/admin/user/update-status/' + ${user.id}}"
+                                      th:if="${user.email != currentUserEmail}"
+                                      method="post" style="display:inline-block;">
+                                    <input type="hidden" name="status" th:value="${user.status == 1 ? 0 : 1}"/>
+                                    <button type="submit" class="btn btn-secondary btn-lg"
+                                            th:text="${user.status == 1 ? 'Khóa' : 'Mở'}"
+
+                                            onclick="return confirm('Bạn có chắc muốn thay đổi trạng thái người dùng này?')"></button>
+                                </form>
+
+                                <form th:action="@{'/admin/user/delete/' + ${user.id}}"
+                                      method="get" style="display:inline-block;"
+                                      th:if="${user.email != currentUserEmail}"
+                                      onsubmit="return confirm('Bạn có chắc chắn muốn xóa người dùng này không?');">
+                                    <button type="submit" class="btn btn-danger btn-lg">Xoá</button>
+                                </form>
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+
+                    <div th:each="user : ${users}">
+                        <div class="modal fade" th:id="'userDetailModal__' + ${user.id}" tabindex="-1"
+                             aria-labelledby="userDetailModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Chi tiết người dùng</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+                                        <p><strong>Vai trò:</strong> <span th:text="${user.role.name}"></span></p>
+                                        <p><strong>Trạng thái:</strong>
+                                            <span th:text="${user.status == 1 ? 'Hoạt động' : 'Bị khóa'}"
+                                                  th:classappend="${user.status == 1} ? 'text-success' : 'text-danger'"></span>
+                                        </p>
+
+                                        <div th:if="${user.nurses != null and !user.nurses.isEmpty()}">
+                                            <p><strong>Họ tên:</strong> <span th:text="${user.nurses[0].firstName + ' ' + user.nurses[0].lastName}"></span></p>
+                                            <p><strong>SĐT:</strong> <span th:text="${user.nurses[0].phoneNumber}"></span></p>
+                                            <p><strong>Địa chỉ:</strong> <span th:text="${user.nurses[0].address}"></span></p>
+                                            <p><strong>Năm tốt nghiệp:</strong> <span th:text="${user.nurses[0].yearOfGraduate}"></span></p>
+                                            <p><strong>Trường đại học:</strong> <span th:text="${user.nurses[0].university}"></span></p>
+                                        </div>
+
+                                        <div th:if="${user.doctors != null and !user.doctors.isEmpty()}">
+                                            <p><strong>Họ tên:</strong> <span th:text="${user.doctors[0].firstName + ' ' + user.doctors[0].lastName}"></span></p>
+                                            <p><strong>Chuyên khoa:</strong> <span th:text="${user.doctors[0].specialization}"></span></p>
+                                            <p><strong>SĐT:</strong> <span th:text="${user.doctors[0].phoneNumber}"></span></p>
+                                            <p><strong>Số năm kinh nghiệm:</strong> <span th:text="${user.doctors[0].yoe}"></span></p>
+                                        </div>
+
+                                        <div th:if="${user.patients != null and !user.patients.isEmpty()}">
+                                            <p><strong>Họ tên:</strong> <span th:text="${user.patients[0].firstName + ' ' + user.patients[0].lastName}"></span></p>
+                                            <p><strong>SĐT:</strong> <span th:text="${user.patients[0].phone}"></span></p>
+                                            <p><strong>Địa chỉ:</strong> <span th:text="${user.patients[0].address}"></span></p>
+                                            <p><strong>Giới tính:</strong> <span th:text="${user.patients[0].gender}"></span></p>
+                                            <p><strong>CCCD:</strong> <span th:text="${user.patients[0].identification}"></span></p>
+                                            <p><strong>Dân tộc:</strong> <span th:text="${user.patients[0].nation}"></span></p>
+                                        </div>
+
+                                        <div th:if="${user.receps != null and !user.receps.isEmpty()}">
+                                            <p><strong>Họ tên:</strong> <span th:text="${user.receps[0].firstName + ' ' + user.receps[0].lastName}"></span></p>
+                                            <p><strong>SĐT:</strong> <span th:text="${user.receps[0].phoneNumber}"></span></p>
+                                        </div>
+
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <nav th:if="${totalPages > 1}">
+                        <ul class="pagination justify-content-center mt-3">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/user(page=${currentPage - 1}, email=${email}, role=${selectedRole})}">Trước</a>
+                            </li>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/admin/user(page=${i}, email=${email}, role=${selectedRole})}"
+                                   th:text="${i + 1}"></a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/admin/user(page=${currentPage + 1}, email=${email}, role=${selectedRole})}">Sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</th:block>
+<script th:src="@{/assets_admin/vendors/js/vendor.bundle.base.js}"></script>
+<script th:src="@{/assets_admin/js/off-canvas.js}"></script>
+<script th:src="@{/assets_admin/js/misc.js}"></script>
+</body>
+</html>

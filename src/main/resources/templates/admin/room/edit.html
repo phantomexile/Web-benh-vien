@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Cập nhật Phòng Khám</title>
+    <link rel="stylesheet" th:href="@{/assets_admin/vendors/mdi/css/materialdesignicons.min.css}">
+    <link rel="stylesheet" th:href="@{/assets_admin/vendors/css/vendor.bundle.base.css}">
+    <link rel="stylesheet" th:href="@{/assets_admin/css/style.css}">
+    <link rel="shortcut icon" th:href="@{/assets_admin/images/favicon.ico}"/>
+    <style>
+        /* Fix màu chữ trong select để thấy rõ */
+        .form-control {
+            color: #333 !important;
+        }
+        
+        .form-control option {
+            color: #333 !important;
+        }
+        
+        .form-control:focus {
+            color: #333 !important;
+        }
+        
+        .form-control::placeholder {
+            color: #6c757d !important;
+        }
+    </style>
+</head>
+
+<body>
+<th:block th:replace="layout/admin-layout :: layout">
+    <th:block th:fragment="pageContent">
+        <div class="page-header">
+            <h3 class="page-title">Cập nhật Phòng Khám</h3>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a th:href="@{/admin/room}">Quản lý phòng</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa</li>
+                </ol>
+            </nav>
+        </div>
+        
+        <div class="row">
+            <div class="col-12 grid-margin stretch-card">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">Thông tin phòng</h4>
+
+                        <div th:if="${errorMessage}" class="alert alert-danger" role="alert">
+                            [[${errorMessage}]]
+                        </div>
+                        
+                        <div th:if="${successMessage}" class="alert alert-success" role="alert">
+                            [[${successMessage}]]
+                        </div>
+
+                        <form class="forms-sample"
+                              th:action="@{'/admin/room/update/' + ${room.id}}"
+                              th:object="${room}" method="post" onsubmit="return validateForm()">
+
+                            <div class="form-group">
+                                <label for="floor">Tầng <span class="text-danger">*</span></label>
+                                <select class="form-control" id="floorSelect" th:field="*{floor}" required>
+                                    <option value="">Chọn tầng</option>
+                                    <option value="1">Tầng 1</option>
+                                    <option value="2">Tầng 2</option>
+                                    <option value="3">Tầng 3</option>
+                                    <option value="4">Tầng 4</option>
+                                    <option value="5">Tầng 5</option>
+                                </select>
+                                <div class="text-danger" th:if="${#fields.hasErrors('floor')}" th:errors="*{floor}"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="roomName">Số phòng <span class="text-danger">*</span></label>
+                                <select class="form-control" id="roomNameSelect" th:field="*{roomName}" required>
+                                    <option value="">Chọn số phòng</option>
+                                </select>
+                                <div class="text-danger" th:if="${#fields.hasErrors('roomName')}" th:errors="*{roomName}"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="roomType">Loại phòng <span class="text-danger">*</span></label>
+                                <select class="form-control" th:field="*{roomType}" required>
+                                    <option value="">Chọn loại phòng</option>
+                                    <option value="Phòng tai">Phòng khám tai</option>
+                                    <option value="Phòng mũi">Phòng khám mũi</option>
+                                    <option value="Phòng họng">Phòng khám họng</option>
+                                    <option value="Phòng nội soi (tai - mũi/ họng)">Phòng nội soi (tai - mũi/ họng)</option>
+                                    <option value="Phòng thủ thuật (hút mũi, lấy dị vật)">Phòng thủ thuật (hút mũi, lấy dị vật)</option>
+                                    <option value="Phòng xét nghiệm">Phòng xét nghiệm</option>
+                                </select>
+                                <div class="text-danger" th:if="${#fields.hasErrors('roomType')}" th:errors="*{roomType}"></div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description">Mô tả</label>
+                                <textarea class="form-control" 
+                                          th:field="*{description}" 
+                                          id="description" 
+                                          rows="3" 
+                                          placeholder="Mô tả chi tiết về phòng khám"
+                                          maxlength="500"
+                                          oninput="debouncedUpdateCharacterCount()"></textarea>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <div class="text-danger" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                                    <small id="characterCount" class="text-muted">0/500 ký tự</small>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-gradient-primary">Cập nhật</button>
+                            <a th:href="@{/admin/room}" class="btn btn-light">Hủy</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+        function updateRoomOptions() {
+            var floorSelect = document.getElementById('floorSelect');
+            var roomSelect = document.getElementById('roomNameSelect');
+            var selectedFloor = floorSelect.value;
+            var currentRoomName = roomSelect.getAttribute('data-current-value') || roomSelect.value;
+            
+            if (selectedFloor) {
+                var roomOptions = '<option value="">Chọn số phòng</option>';
+                for (var i = 1; i <= 5; i++) {
+                    var roomNumber = 'P' + selectedFloor + (i < 10 ? '0' + i : i);
+                    var selected = (roomNumber === currentRoomName) ? 'selected' : '';
+                    roomOptions += '<option value="' + roomNumber + '" ' + selected + '>' + roomNumber + '</option>';
+                }
+                
+                roomSelect.innerHTML = roomOptions;
+                
+                if (currentRoomName && currentRoomName.startsWith('P' + selectedFloor)) {
+                    roomSelect.value = currentRoomName;
+                }
+            } else {
+                roomSelect.innerHTML = '<option value="">Vui lòng chọn tầng trước</option>';
+            }
+        }
+
+        // Debounce function để tối ưu performance
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Function to update character count
+        function updateCharacterCount() {
+            var textarea = document.getElementById('description');
+            var charCount = document.getElementById('characterCount');
+            
+            if (!textarea || !charCount) return;
+            
+            var currentLength = textarea.value.length;
+            var maxLength = 500;
+            
+            charCount.textContent = currentLength + '/' + maxLength + ' ký tự';
+            
+            // Change color based on character count - tối ưu hóa
+            charCount.className = 'text-muted'; // Reset classes
+            if (currentLength > maxLength * 0.9) {
+                charCount.className = 'text-warning';
+            } else if (currentLength >= maxLength) {
+                charCount.className = 'text-danger';
+            }
+        }
+        
+        // Tạo debounced version với delay 100ms
+        const debouncedUpdateCharacterCount = debounce(updateCharacterCount, 100);
+        
+        // Function to validate form before submit
+        function validateForm() {
+            var textarea = document.getElementById('description');
+            var currentLength = textarea.value.length;
+            var maxLength = 500;
+            
+            if (currentLength > maxLength) {
+                alert('Mô tả không được vượt quá ' + maxLength + ' ký tự. Hiện tại: ' + currentLength + ' ký tự.');
+                return false;
+            }
+            
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var roomSelect = document.getElementById('roomNameSelect');
+            var floorSelect = document.getElementById('floorSelect');
+            
+            var currentRoomValue = roomSelect.value;
+            var currentFloorValue = floorSelect.value;
+            
+            roomSelect.setAttribute('data-current-value', currentRoomValue);
+            
+            // Extract floor từ roomName nếu chưa có floor
+            if (currentRoomValue && currentRoomValue.startsWith('P') && !currentFloorValue) {
+                var floorNumber = currentRoomValue.substring(1, 2);
+                floorSelect.value = floorNumber;
+            }
+            
+            // Generate room options
+            if (floorSelect.value) {
+                updateRoomOptions();
+            }
+            
+            // Add event listener
+            floorSelect.addEventListener('change', function() {
+                updateRoomOptions();
+            });
+            
+            // Initialize character count
+            updateCharacterCount();
+        });
+        </script>
+    </th:block>
+</th:block>
+
+<script th:src="@{/assets_admin/vendors/js/vendor.bundle.base.js}"></script>
+<script th:src="@{/assets_admin/js/off-canvas.js}"></script>
+<script th:src="@{/assets_admin/js/hoverable-collapse.js}"></script>
+<script th:src="@{/assets_admin/js/misc.js}"></script>
+</body>
+</html>

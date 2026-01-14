@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Lịch khám</title>
+    <link rel="stylesheet" th:href="@{/assets_admin/vendors/mdi/css/materialdesignicons.min.css}">
+    <link rel="stylesheet" th:href="@{/assets_admin/vendors/css/vendor.bundle.base.css}">
+    <link rel="stylesheet" th:href="@{/assets_admin/css/style.css}">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            border-radius: 5px;
+            font-weight: 500;
+            padding: 15px;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(0, 128, 0, 0.1);
+        }
+
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 5px;
+            font-weight: 500;
+            padding: 15px;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(255, 0, 0, 0.1);
+        }
+
+        .alert {
+            background-color: transparent;
+            width: 60%;
+            margin: 0 auto;
+            margin-top: 0;
+            text-align: center;
+            position: relative;
+            top: 85px;
+        }
+
+
+    </style>
+</head>
+<body>
+
+<div class="alert alert-danger"
+     th:if="${assignErrorMsg != null}"
+     th:text="${assignErrorMsg}">
+</div>
+
+<div th:if="${successMessage}" class="alert alert-success text-center mt-3" role="alert" th:text="${successMessage}">
+</div>
+
+<div th:if="${errorMessage}" class="alert alert-danger text-center mt-3" role="alert" th:text="${errorMessage}">
+</div>
+
+<th:block th:replace="layout/recep-layout :: layout">
+    <th:block th:fragment="pageContent">
+        <div class="container mt-4">
+            <h3 class="mb-3">Lịch hẹn khám</h3>
+
+            <form method="get" th:action="@{/recep/appointment}" class="form-inline mb-3">
+                <input type="text" class="form-control mr-2" name="searchKeyword" placeholder="Tìm kiếm..."
+                       th:value="${searchKeyword}" style="min-width: 300px;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="mdi mdi-magnify"></i> Tìm kiếm
+                </button>
+            </form>
+
+            <button type="button" class="btn btn-primary mb-3" data-toggle="modal" data-target="#addAppointmentModal">
+                + Thêm lịch hẹn mới
+            </button>
+
+            <!-- Modal thêm mới -->
+            <div class="modal fade" id="addAppointmentModal" tabindex="-1" role="dialog" aria-labelledby="addModalLabel"
+                 aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <form th:action="@{/recep/appointment/add}" method="post" class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Tạo lịch hẹn mới</h5>
+                            <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                        </div>
+                        <div class="modal-body">
+
+                            <div th:if="${addError}" class="alert alert-danger" th:text="${addErrorMsg}"></div>
+
+                            <div class="form-group">
+                                <label>Họ tên</label>
+                                <input type="text" name="name" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>SĐT</label>
+                                <input type="text" name="phoneNumber" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" name="email" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Lý do khám</label>
+                                <textarea name="reason" class="form-control" rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Bác sĩ</label>
+                                <select name="doctorId" class="form-control" required>
+                                    <option th:each="doc : ${doctors}" th:value="${doc.id}"
+                                            th:text="${doc.firstName + ' ' + doc.lastName + ' - ' + doc.specialization}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Phòng khám</label>
+                                <select name="roomId" class="form-control" required>
+                                    <option th:each="room : ${rooms}" th:value="${room.id}"
+                                            th:text="${room.roomName}"></option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Thời gian</label>
+                                <input type="datetime-local" name="appointmentDateTime" id="appointmentDateNew"
+                                       th:attr="min=${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}"
+                                       class="form-control" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="submit" class="btn btn-success">Lưu</button>
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Huỷ</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-bordered">
+                        <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Họ tên</th>
+                            <th>Thời gian hẹn</th>
+                            <th>Bác sĩ</th>
+                            <th>Phòng</th>
+                            <th>Chi tiết</th>
+                            <th>Trạng thái</th>
+                            <th>Hành động</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="appt, iterStat : ${appointments}">
+                            <td th:text="'APP' + ${appt.id}"></td>
+                            <td th:text="${appt.name}"></td>
+                            <td th:text="${#temporals.format(appt.appointmentDateTime, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td>
+                                <a href="javascript:void(0)"
+                                   th:if="${appt.doctor != null}"
+                                   th:text="${appt.doctor.firstName + ' ' + appt.doctor.lastName}"
+                                   th:attr="data-toggle='modal', data-target='#doctorModal_' + ${appt.id}">
+                                </a>
+                                <span th:if="${appt.doctor == null}">---</span>
+                            </td>
+
+                            <td th:text="${appt.room != null ? (appt.room.roomName) : '---'}"></td>
+                            <td>
+                                <button type="button"
+                                        class="btn btn-sm btn-info"
+                                        th:attr="data-toggle='modal', data-target='#detailModal_' + ${appt.id}">
+                                    Chi tiết
+                                </button>
+                            </td>
+                            <td>
+                            <span th:switch="${appt.status}">
+        <span th:case="-1" class="badge badge-warning">Đang chờ xác nhận</span>
+        <span th:case="0" class="badge badge-secondary">Đã huỷ</span>
+        <span th:case="1" class="badge badge-success">Đã khám</span>
+        <span th:case="2" class="badge badge-info">Đang chờ khám</span>
+        <span th:case="*">Không xác định</span>
+    </span>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <div th:if="${appt.status == -1}">
+                                        <button type="button" class="btn btn-sm btn-success"
+                                                data-toggle="modal"
+                                                th:attr="data-target='#assignModal_' + ${appt.id}">
+                                            Chỉ định
+                                        </button>
+                                    </div>
+
+                                    <button class="btn btn-sm btn-warning" data-toggle="modal"
+                                            th:data-target="${'#cancelModal-' + appt.id}"
+                                            th:if="${appt.status == -1 || appt.status == 2}">
+                                        Huỷ lịch
+                                    </button>
+
+                                    <span th:if="${appt.status == 1}">
+    <a th:href="@{'/recep/invoice/' + ${appt.id}}"
+       class="btn btn-sm btn-primary">
+        Thanh toán
+    </a>
+</span>
+
+                                    <form th:if="${appt.status == 1}"
+                                          th:action="@{/recep/appointment/detail}" method="get" class="d-inline">
+                                        <input type="hidden" name="appointmentId" th:value="${appt.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-danger">Kết luận</button>
+                                    </form>
+
+                                    <form th:if="${appt.status == -1 or appt.status == 0}"
+                                          th:action="@{/recep/appointment/delete}" method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Bạn có chắc chắn muốn xoá lịch hẹn này?')">
+                                        <input type="hidden" name="appointmentId" th:value="${appt.id}"/>
+                                        <button type="submit" class="btn btn-sm btn-danger">Xoá</button>
+                                    </form>
+                                </div>
+                            </td>
+
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div th:each="appt : ${appointments}">
+                        <div class="modal fade" th:id="'assignModal_' + ${appt.id}" tabindex="-1" role="dialog"
+                             aria-labelledby="assignModalLabel" aria-hidden="true">
+                            <div class="modal-dialog" role="document">
+                                <form th:action="@{/recep/appointment/assign}" method="post" class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Chi tiết lịch khám</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <input type="hidden" name="appointmentId" th:value="${appt.id}"/>
+
+                                        <div class="form-group">
+                                            <label>Thời gian khám</label>
+                                            <input type="datetime-local" class="form-control" required
+                                                   th:id="'appointmentDate_' + ${appt.id}"
+                                                   name="appointmentDateTime"
+                                                   th:value="${#temporals.format(appt.appointmentDateTime, 'yyyy-MM-dd''T''HH:mm')}"
+                                                   th:attr="onchange=|fetchDoctorsAndRoom(${appt.id})|"/>
+
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Bác sĩ</label>
+                                            <select class="form-control"
+                                                    name="doctorId" required
+                                                    th:id="'doctorSelect_' + ${appt.id}"
+                                                    th:attr="onchange=|fetchRoom(${appt.id})|">
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Phòng</label>
+                                            <input type="text" class="form-control" required
+                                                   name="roomNameDisplay"
+                                                   readonly
+                                                   th:id="'roomDisplay_' + ${appt.id}"/>
+                                            <input type="hidden"
+                                                   name="roomId"
+                                                   th:id="'roomId_' + ${appt.id}"/>
+                                        </div>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-primary">Xác nhận</button>
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Huỷ
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <script>
+                                    async function fetchDoctorsAndRoom(apptId) {
+                                        const time = document.getElementById('appointmentDate_' + apptId)?.value;
+                                        if (!time) return;
+
+                                        console.log("Fetch doctors & room | TIME:", time, "| APPT ID:", apptId);
+
+                                        try {
+                                            const docRes = await fetch(`/recep/appointment/available-doctors?time=${encodeURIComponent(time)}`);
+                                            const doctors = await docRes.json();
+
+                                            const doctorSelect = document.getElementById('doctorSelect_' + apptId);
+                                            doctorSelect.innerHTML = doctors.map(doc =>
+                                                `<option value="${doc.id}">${doc.firstName} ${doc.lastName} - Chuyên khoa: ${doc.specialization}</option>`
+                                            ).join('');
+
+                                            document.getElementById('roomDisplay_' + apptId).value = '';
+                                            document.getElementById('roomId_' + apptId).value = '';
+
+                                            if (doctors.length > 0) {
+                                                doctorSelect.value = doctors[0].id;
+                                                fetchRoom(apptId);
+                                            }
+
+                                        } catch (err) {
+                                            console.error("Lỗi khi fetch bác sĩ:", err);
+                                        }
+                                    }
+
+
+                                    async function fetchRoom(apptId) {
+                                        const time = document.getElementById('appointmentDate_' + apptId)?.value;
+                                        const doctorId = document.getElementById('doctorSelect_' + apptId)?.value;
+
+                                        if (!time || !doctorId) return;
+
+                                        try {
+                                            const roomRes = await fetch(`/recep/appointment/room-by-shift?time=${encodeURIComponent(time)}&doctorId=${doctorId}`);
+                                            const room = await roomRes.json();
+
+                                            document.getElementById('roomDisplay_' + apptId).value = room.roomName;
+                                            document.getElementById('roomId_' + apptId).value = room.id;
+
+                                        } catch (err) {
+                                            console.error("Error: ", err);
+                                        }
+                                    }
+                                </script>
+
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:each="appt : ${appointments}" th:if="${appt.status == -1 || appt.status == 2}">
+                        <div class="modal fade" th:id="${'cancelModal-' + appt.id}" tabindex="-1" role="dialog">
+                            <div class="modal-dialog" role="document">
+                                <form th:action="@{/recep/appointment/send-cancel-email}" method="post"
+                                      class="modal-content">
+                                    <input type="hidden" name="appointmentId" th:value="${appt.id}"/>
+
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Gửi email huỷ lịch hẹn</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <p><strong>Tên bệnh nhân:</strong> <span th:text="${appt.name}"></span></p>
+                                        <p><strong>Thời gian hẹn:</strong>
+                                            <span th:text="${#temporals.format(appt.appointmentDateTime, 'dd/MM/yyyy HH:mm')}"></span>
+                                        </p>
+
+                                        <div class="form-group">
+                                            <label>Lý do huỷ lịch</label>
+                                            <textarea class="form-control" name="cancelReason" required></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-danger">Gửi email huỷ</button>
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:each="appt : ${appointments}">
+                        <div class="modal fade"
+                             th:id="'doctorModal_' + ${appt.id}"
+                             tabindex="-1" role="dialog"
+                             aria-labelledby="doctorModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Thông tin bác sĩ</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                                            <span aria-hidden="true">&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body" th:if="${appt.doctor != null}">
+                                        <p><strong>Họ tên:</strong> <span
+                                                th:text="${appt.doctor.firstName + ' ' + appt.doctor.lastName}"></span>
+                                        </p>
+                                        <p><strong>Chuyên môn:</strong> <span
+                                                th:text="${appt.doctor.specialization}"></span></p>
+                                        <p><strong>SĐT:</strong> <span th:text="${appt.doctor.phoneNumber}"></span></p>
+                                        <p><strong>Email:</strong> <span th:text="${appt.doctor.email}"></span></p>
+                                        <p><strong>Số năm kinh nghiệm:</strong> <span
+                                                th:text="${T(java.time.Period).between(appt.doctor.createdAt.toLocalDate(), T(java.time.LocalDate).now()).getYears() + 1}"></span>
+                                            năm</p>
+                                        <div th:if="${appt.doctor.avatar != null}">
+                                            <p><strong>Ảnh đại diện:</strong></p>
+                                            <img th:src="@{${appt.doctor.avatar}}" alt="Avatar"
+                                                 class="img-fluid rounded" style="max-height: 200px;">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div th:each="appt : ${appointments}">
+                        <div class="modal fade" th:id="'detailModal_' + ${appt.id}" tabindex="-1" role="dialog"
+                             aria-labelledby="detailModalLabel" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-scrollable" role="document">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Chi tiết lịch khám</h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Đóng">
+                                            <span>&times;</span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <p><strong>Họ tên bệnh nhân:</strong> <span th:text="${appt.name}"></span></p>
+                                        <p><strong>SĐT:</strong> <span th:text="${appt.phoneNumber}"></span></p>
+                                        <p><strong>Email:</strong> <span th:text="${appt.email}"></span></p>
+                                        <p><strong>Thời gian hẹn:</strong> <span
+                                                th:text="${#temporals.format(appt.appointmentDateTime, 'dd/MM/yyyy HH:mm')}"></span>
+                                        </p>
+                                        <p><strong>Bác sĩ:</strong>
+                                            <span th:if="${appt.doctor != null}"
+                                                  th:text="${appt.doctor.firstName + ' ' + appt.doctor.lastName}"></span>
+                                            <span th:if="${appt.doctor == null}">---</span>
+                                        </p>
+                                        <p><strong>Phòng:</strong>
+                                            <span th:if="${appt.room != null}" th:text="${appt.room.roomName}"></span>
+                                            <span th:if="${appt.room == null}">---</span>
+                                        </p>
+                                        <p><strong>Lý do khám:</strong></p>
+                                        <div class="border p-2" style="white-space: pre-line;" th:text="${appt.reason}">
+                                            Không có lý do.
+                                        </div>
+
+                                        <p class="mt-3"><strong>Trạng thái:</strong>
+                                        <div th:if="${appt.status == 0 and appt.noteCancel != null}">
+                                            <p><strong>Lý do huỷ:</strong></p>
+                                            <div class="border p-2 bg-light" style="white-space: pre-line;"
+                                                 th:text="${appt.noteCancel}">
+                                                Không có lý do.
+                                            </div>
+                                        </div>
+
+                                        <span th:switch="${appt.status}">
+                            <span th:case="-1" class="badge badge-warning">Đang chờ xác nhận</span>
+                            <span th:case="0" class="badge badge-secondary">Đã huỷ</span>
+                            <span th:case="1" class="badge badge-success">Đã khám</span>
+                            <span th:case="2" class="badge badge-info">Đang chờ khám</span>
+                            <span th:case="*">Không xác định</span>
+                        </span>
+                                        </p>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <nav th:if="${totalPages > 1}">
+                        <ul class="pagination justify-content-center mt-3">
+                            <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/recep/appointment(page=${currentPage - 1}, searchKeyword=${searchKeyword})}">Trước</a>
+                            </li>
+                            <li class="page-item"
+                                th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                                th:classappend="${i == currentPage} ? 'active'">
+                                <a class="page-link"
+                                   th:href="@{/recep/appointment(page=${i}, searchKeyword=${searchKeyword})}"
+                                   th:text="${i + 1}"></a>
+                            </li>
+                            <li class="page-item" th:classappend="${currentPage == totalPages - 1} ? 'disabled'">
+                                <a class="page-link"
+                                   th:href="@{/recep/appointment(page=${currentPage + 1}, searchKeyword=${searchKeyword})}">Sau</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </th:block>
+</th:block>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function setMinDateTime(inputId) {
+        const now = new Date();
+        now.setSeconds(0, 0); // Remove seconds and milliseconds for compatibility
+
+        const localISOTime = now.toISOString().slice(0, 16); // "yyyy-MM-ddTHH:mm"
+        const input = document.getElementById(inputId);
+        if (input) {
+            input.min = localISOTime;
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // For Add Modal
+        setMinDateTime('appointmentDateNew');
+
+        // For Assign Modals (if multiple, loop them)
+        document.querySelectorAll('input[id^="appointmentDate"]').forEach(input => {
+            setMinDateTime(input.id);
+        });
+    });
+</script>
+
+
+<script>
+    setTimeout(function () {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => alert.style.display = 'none');
+    }, 4000);
+</script>
+
+
+<script th:inline="javascript">
+    let hasAddError = [[${addError}]];
+    if (hasAddError) {
+        $(document).ready(function () {
+            $('#addAppointmentModal').modal('show');
+        });
+    }
+</script>
+
+
+<script th:inline="javascript">
+    let errorApptId = [[${assignErrorId}]];
+    if (errorApptId !== null && typeof errorApptId !== "undefined") {
+        let modalId = "#assignModal_" + errorApptId;
+        window.addEventListener("load", function () {
+            $(modalId).modal('show');
+        });
+    }
+</script>
+
+<script>
+    function isFutureDateTime(dateTimeStr) {
+        const selectedDate = new Date(dateTimeStr);
+        const now = new Date();
+        return selectedDate.getTime() >= now.getTime();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Add form validation for Add Appointment Modal
+        const addForm = document.querySelector('#addAppointmentModal form');
+        if (addForm) {
+            addForm.addEventListener('submit', function (e) {
+                const input = document.getElementById('appointmentDateNew');
+                if (input && !isFutureDateTime(input.value)) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn thời gian sau thời điểm hiện tại.");
+                }
+            });
+        }
+
+        // Add form validation for Assign Modals
+        document.querySelectorAll('form[action$="/appointment/assign"]').forEach(form => {
+            form.addEventListener('submit', function (e) {
+                const input = form.querySelector('input[name="appointmentDateTime"]');
+                if (input && !isFutureDateTime(input.value)) {
+                    e.preventDefault();
+                    alert("Vui lòng chọn thời gian sau thời điểm hiện tại.");
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

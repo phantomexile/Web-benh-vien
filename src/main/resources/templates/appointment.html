@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/about.css}">
+    <link rel="stylesheet" th:href="@{/css/services.css}">
+    <link rel="stylesheet" th:href="@{/css/appointment.css}">
+    <link rel="icon" th:href="@{/assets/favicon.ico}" type="image/jpeg">
+    <title>Veritas - Sức khỏe tốt và tinh thần minh mẫn là hai phúc lành lớn nhất của cuộc sống</title>
+    <style>
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            background-color: #1e40af;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.3s;
+        }
+
+        .back-to-top:hover {
+            opacity: 0.8;
+        }
+
+        .custom-alert-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .custom-alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .alert {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .text-center {
+            font-family: 'Arial', sans-serif;
+        }
+
+
+    </style>
+    <style>
+        .required:after {
+            content: '*';
+            color: red;
+            margin-left: 4px;
+        }
+    </style>
+</head>
+<body>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<div class="modal fade" id="successModal" tabindex="-1" aria-labelledby="successModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="errorModalLabel" style="font-size: 2.2rem; font-weight: bold;">Thành
+                    công</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" style="font-size: 2rem; font-weight: green;">
+                Đặt lịch thành công! Cảm ơn bạn đã tin tưởng chúng tôi.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script th:if="${param.success}">
+    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+    window.addEventListener('load', () => {
+        successModal.show();
+    });
+</script>
+
+<!-- Modal Thông báo Lỗi -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="errorModalLabel" style="font-size: 2.2rem; font-weight: bold;">Lỗi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+            </div>
+            <div class="modal-body" style="font-size: 2rem; font-weight: green;">
+    <span th:switch="${param.error}">
+        <span th:case="'no_patient'">Không tìm thấy thông tin bệnh nhân.</span>
+        <span th:case="'duplicate'">Bạn đã đặt lịch trong ngày này rồi. Vui lòng chọn ngày khác.</span>
+        <span th:case="*">Bạn đã đặt lịch trong ngày này rồi. Vui lòng chọn ngày khác!</span>
+    </span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:if="${param.error}">
+    const errorModal = new bootstrap.Modal(document.getElementById('errorModal'));
+    window.addEventListener('load', () => {
+        errorModal.show();
+    });
+</script>
+
+
+<header class="header" id="nav">
+    <a th:href="@{/}" class="logo d-flex align-items-center">
+        <img th:src="@{/assets/logo.png}" alt="Logo" style="height: 30px; margin-right: 8px;">
+        Veritas ENT
+    </a>
+    <nav class="navbar">
+        <a th:href="@{/}" class="nav-links">Trang chủ</a>
+        <a th:href="@{/doctors}" class="nav-links">Bác sĩ</a>
+
+        <th:block th:if="${#authorization.expression('isAnonymous()')}">
+            <a th:href="@{/login}" class="nav-links">Đăng nhập</a>
+            <a th:href="@{/register}" class="nav-links">Đăng ký</a>
+        </th:block>
+
+        <th:block th:unless="${#authorization.expression('isAnonymous()')}">
+
+            <a th:href="@{/patient/appointment}" class="nav-links">
+                <i class="fas fa-calendar-plus"></i> Đặt lịch
+            </a>
+
+            <a th:href="@{/patient/appointment/calendar}" class="nav-links">
+                <i class="fas fa-calendar-check"></i> Lịch hẹn của tôi
+            </a>
+
+            <a th:href="@{/changePass}" class="nav-links" title="Đổi mật khẩu">
+                <i class="fas fa-key"></i>
+            </a>
+
+            <a th:href="@{/profile}" class="nav-links" title="Đổi thông tin cá nhân">
+                <i class="fas fa-user-edit"></i>
+            </a>
+
+            <a th:href="@{/logout}" class="nav-links">
+                <i class="fas fa-sign-out-alt"></i>
+            </a>
+        </th:block>
+    </nav>
+    <div id="menu-btn" class="fas fa-bars"></div>
+</header>
+<section class="appointment">
+    <h1 class="heading">Đặt <span>lịch hẹn</span></h1>
+    <div class="row">
+        <div class="image">
+            <img th:src="@{/assets/appointment.png}" alt="Hình ảnh đặt lịch hẹn">
+        </div>
+
+        <style>
+            .input-wrapper {
+                position: relative;
+                width: 100%;
+            }
+
+            .input-wrapper .required-star {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                color: red;
+                font-size: 20px;
+                pointer-events: none;
+            }
+
+            .box,
+            .box-half {
+                width: 100%;
+                padding-right: 25px; /* để tránh bị đè lên bởi dấu * */
+            }
+
+            .box-half-app {
+                display: flex;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            .box-half-app > div {
+                width: 50%;
+            }
+        </style>
+
+        <form id="appForm" th:action="@{/patient/appointment/save}" method="post">
+            <h3>Đặt lịch khám với chúng tôi</h3>
+
+            <div class="input-wrapper">
+                <input type="text" name="name" th:value="${patient.firstName + ' ' + patient.lastName}"
+                       placeholder="Họ và tên của bạn" class="box" required>
+                <span class="required-star">*</span>
+                <div id="nameError" class="text-danger"></div>
+            </div>
+
+            <div class="input-wrapper">
+                <select name="doctorId" class="box" required>
+                    <option value="">--Bác sĩ mà bạn mong muốn khám--</option>
+                    <option th:each="doctor : ${doctors}"
+                            th:value="${doctor.id}"
+                            th:text="${doctor.firstName + ' ' + doctor.lastName + ' - Chuyên khoa: ' + doctor.specialization}"></option>
+                </select>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="tel" name="phone" th:value="${patient.phone}" placeholder="Số điện thoại"
+                       readonly
+                       class="box" maxlength="10" required>
+                <span class="required-star">*</span>
+                <div id="phoneError" class="text-danger"></div>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="number" name="age" placeholder="Tuổi của bạn" class="box" min="0" max="100"
+                       required>
+                <span class="required-star">*</span>
+                <div id="ageError" class="text-danger"></div>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="email" name="email" th:value="${patient.user.email}"
+                       placeholder="Địa chỉ email" readonly
+                       class="box" required>
+                <span class="required-star">*</span>
+            </div>
+
+            <div class="input-wrapper">
+                <input type="date" th:attr="min=${#dates.format(#dates.createNow(), 'yyyy-MM-dd')}"
+                       id="appointmentDate"
+                       name="date" class="box" required>
+                <span class="required-star">*</span>
+            </div>
+
+            <div class="input-wrapper">
+        <textarea name="problem" placeholder="Mô tả vấn đề sức khỏe của bạn..."
+                  class="problem italic-placeholder" rows="4" required></textarea>
+                <div id="charCount" class="text-muted" style="font-size: 0.85rem;">0 / 250 ký tự</div>
+                <span class="required-star">*</span>
+                <div id="problemError" class="text-danger"></div>
+            </div>
+
+            <input type="submit" value="Đặt lịch ngay" class="btn">
+        </form>
+
+    </div>
+</section>
+<a href="#" class="back-to-top" id="backToTop" title="Lên đầu trang">
+    <i class="fas fa-chevron-up"></i>
+</a>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.querySelector("#appForm");
+        const problemCharCount = document.getElementById("charCount");
+
+        const problemInput = document.querySelector("[name='problem']");
+
+        problemInput.addEventListener("input", function () {
+            problemCharCount.textContent = `${problemInput.value.length} / 250 ký tự`;
+        });
+
+        form.addEventListener("submit", function (event) {
+            let isValid = true;
+
+            const clearErrors = () => {
+                document.getElementById('nameError').textContent = '';
+                document.getElementById('phoneError').textContent = '';
+                document.getElementById('ageError').textContent = '';
+                document.getElementById('problemError').textContent = '';
+            };
+            clearErrors();
+
+            const nameInput = document.querySelector("[name='name']");
+            const name = nameInput.value.trim();
+            const namePattern = /^[\p{L} .'-]+$/u;
+
+            if (!name) {
+                document.getElementById('nameError').textContent = 'Họ tên không được để trống.';
+                isValid = false;
+            } else if (!namePattern.test(name)) {
+                document.getElementById('nameError').textContent = 'Họ tên không hợp lệ. Chỉ cho phép chữ và dấu.';
+                isValid = false;
+            }
+
+            const phoneInput = document.querySelector("[name='phone']");
+            const phone = phoneInput.value.trim();
+            const phonePattern = /^0\d{9}$/;
+
+            if (!phonePattern.test(phone)) {
+                document.getElementById('phoneError').textContent =
+                    'Số điện thoại phải có 10 chữ số, bắt đầu bằng 0 và không chứa ký tự đặc biệt.';
+                isValid = false;
+            }
+
+            const ageInput = document.querySelector("[name='age']");
+            const age = parseInt(ageInput.value);
+
+            if (isNaN(age) || age < 0 || age > 100) {
+                document.getElementById('ageError').textContent = 'Tuổi phải từ 0 đến 100.';
+                isValid = false;
+            }
+
+            // Mô tả sức khỏe
+            const problemInput = document.querySelector("[name='problem']");
+            const problem = problemInput.value.trim();
+            const problemPattern = /^[\p{L}0-9\s.,!?-]+$/u;
+
+            if (!problem) {
+                document.getElementById('problemError').textContent = 'Vui lòng mô tả vấn đề sức khỏe.';
+                isValid = false;
+            } else if (!problemPattern.test(problem)) {
+                document.getElementById('problemError').textContent =
+                    'Mô tả không hợp lệ. Không dùng ký tự đặc biệt lạ.';
+                isValid = false;
+            } else if (problem.length > 250) {
+                document.getElementById('problemError').textContent =
+                    'Mô tả quá dài. Tối đa 250 ký tự.';
+                isValid = false;
+            }
+
+
+            if (!isValid) {
+                event.preventDefault();
+            }
+        });
+
+        const dateInput = document.getElementById('appointmentDate');
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+
+        const yyyy = tomorrow.getFullYear();
+        const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+        const dd = String(tomorrow.getDate()).padStart(2, '0');
+        const minDateStr = `${yyyy}-${mm}-${dd}`;
+        dateInput.min = minDateStr;
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+
+        const backToTopBtn = document.getElementById("backToTop");
+        c
+        window.addEventListener("scroll", function () {
+            if (window.scrollY > 300) {
+                backToTopBtn.style.display = "block";
+            } else {
+                backToTopBtn.style.display = "none";
+            }
+        });
+
+        backToTopBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            window.scrollTo({top: 0, behavior: "smooth"});
+        });
+    });
+</script>
+
+
+<style>
+    .italic-placeholder::placeholder {
+        font-style: italic;
+    }
+</style>
+
+</body>
+</html>

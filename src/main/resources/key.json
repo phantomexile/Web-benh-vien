@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "veritasent-whxl",
+  "private_key_id": "847591b2b25631a612a88c9283dda2e150be8910",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC/7LgubLDyzhXN\nzCCzJsj7mi6G4W5LnRBCJFgavK3rT06k6AUG/gDfOBZcYY77kEr6gI8A2rr0rJw5\nNnMfWAeYvGYnX9VYlcr3eXeXngUS5dyZUqXqyJxXio0CE1/cgQA8E4O0EqYC4G+H\njMu+w8e72ICAKu8fASycbY1oscTWv5tyZrZiaU8wV7vOsruKu2g7owWPm6ISIYT/\nKHzs0lReM98sT5yte20YJYWe5Retc1uALYHQHl83047+ySLBTd/fRKUSJbuM0Wl5\nNpNKd1aEjbSlWJFwACdkyyVUoLgOyNRTK2uUFIhdcvrXkkwQqrolrMoVaysC793i\n4A15CIHTAgMBAAECggEAGTrd6NcdA9jtANrUHvj69ChhSWtFJpIv2vdlevj8HAeW\n8mgV5m9ptJkY8hgDxd+YG7TewmFUBmon4gAzGMG9GJUGZigGUdjkj60wzYZWaxTl\n77nvrxz5gICUPNud1HeY4kzmbrus2zVJ3sCMNY24f2HcsqdHkVnZgCQ0B2P8g7D+\nKK/AyfXpHUAvDL7d7xt8Il2/+81UxxPNsS431xd3q/QxdH/qf1LZcACn+FwC5t44\nF8VgNL2R+G6T1+0seqGooDphaMxeAjbd2elmxIpCjB/v4Q5488fQ9xUFXJ6eKGPe\nmFh4DECBeSLvkQ0NJOfcNP9s8ckrXCW2mWtKYAwOAQKBgQDuStm/ys6AnfeWmim/\nfbIzKUQd88iXoEQ2WbOCta4EvshcvpdlRQuli8iOmB+TDumQxcz4WQr2icDKJ/G8\nyQfV9GkWhvtxpm6ULpUij3CPxm7n2rJY9lv9PZwfgQVJfrY17BlP70Ra+fey2shz\nUrwFhiCJLcSQJLXPr9FfarrHUwKBgQDOL8tHuKBcfkABUnhN8drGt3e8UXCR1OAo\nIH9OuVnz4bUAQjdslG726Fs49l6mEkrT/85NiZq/P3/aN/o7PwePtxCtXzvqQvNI\nezTNzEotEV2n5XYLFXDqLku2t7IriWBSkJ6bKCeLxbmpImN8A6cAT2iyavIa5fXU\nJLLZOJCLgQKBgEaNiuMqXPHf04qXony77qMPOMfVgjLClO+yp1+wAxIMmq47EAA/\n7S7asErn55FW/PiMWB+/3WsZZid0pDJNIzDJ6MNuu8vuhxcAo89TwPQQwI2NRvjo\nGFxmfW8meDZGehSFDwmHwildkWU3OdpLSLgp+kAjeOtksyAG4mrp4ttZAoGBAJ4e\n0wL+mKQ2AbnB2BbWWhO40W8u+Wgs23aKbXce99frCNbY8Q4oyuw5BvQpJC6xqobo\nDvsxguYVuWPNN+5FiPPyzSxX82fUziOQsM7+Uwg64BsJAry/Raeht1i5iT6QDLlk\nxO1yHtm22YnWoHqThnfbbgwdreto3VxChJHHKjqBAoGAF4DlTo1xAWI9+OrJpMbi\nGZ3f2fq+rbC5xsricPueRPqe5OwxPWMdiFVWaxYA5C6xtpGaxcOHX1nnJeBqsKD8\nBMocXeJ95Ayucelsbweaxf/fiAoQzKf9Day+LRrv2TEgGfBKp8y310JFc6ecx9W6\nAED76wQtTcEf6PSNW6us5R8=\n-----END PRIVATE KEY-----\n",
+  "client_email": "manager@veritasent-whxl.iam.gserviceaccount.com",
+  "client_id": "118431318117469218383",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/manager%40veritasent-whxl.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

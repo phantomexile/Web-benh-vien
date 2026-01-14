@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/about.css}">
+    <link rel="stylesheet" th:href="@{/css/services.css}">
+    <link rel="icon" th:href="@{/assets/favicon.ico}" type="image/jpeg">
+    <title>Veritas - Sức khỏe tốt và tinh thần minh mẫn là hai phúc lành lớn nhất của cuộc sống</title>
+
+
+    <style>
+        .back-to-top {
+            position: fixed;
+            bottom: 100px; /* Đặt phía trên icon chat */
+            right: 30px; /* Điều chỉnh sao cho không trùng icon */
+            z-index: 99999;
+            background-color: #1e40af;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.3s;
+        }
+
+        .back-to-top:hover {
+            opacity: 0.8;
+        }
+
+        .custom-alert-error {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .custom-alert-success {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .alert {
+            transition: all 0.3s ease-in-out;
+        }
+
+        .text-center {
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* Registration Success Modal Styles */
+        .registration-modal .modal-dialog {
+            max-width: 450px;
+            margin: 1.75rem auto;
+        }
+
+        .registration-modal .modal-content {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .registration-modal .modal-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-radius: 12px 12px 0 0;
+            border: none;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .registration-modal .modal-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0 auto;
+        }
+
+        .registration-modal .modal-body {
+            padding: 25px;
+            background-color: #f8f9fa;
+        }
+
+        .registration-modal .user-info {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .registration-modal .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .registration-modal .info-row:last-child {
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .registration-modal .info-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .registration-modal .info-value {
+            color: #212529;
+            font-size: 14px;
+            text-align: right;
+            max-width: 60%;
+            word-wrap: break-word;
+        }
+
+        .registration-modal .success-note {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 15px;
+            color: #0c5460;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .registration-modal .modal-footer {
+            border: none;
+            padding: 15px 25px 25px 25px;
+            background-color: #f8f9fa;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .registration-modal .btn-close-modal {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .registration-modal .btn-close-modal:hover {
+            background: linear-gradient(135deg, #5a6268 0%, #3d4142 100%);
+            transform: translateY(-1px);
+        }
+
+        .registration-modal .close {
+            color: white;
+            opacity: 0.8;
+            font-size: 1.5rem;
+        }
+
+        .registration-modal .close:hover {
+            opacity: 1;
+        }
+
+        .faq-questions {
+            padding: 10px;
+            background-color: #f2f2f2;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .faq-btn {
+            display: inline-block;
+            margin: 5px 5px 0 0;
+            padding: 8px 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .faq-btn:hover {
+            background-color: #0056b3;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<div class="container mt-3" th:if="${mess}">
+    <div class="alert alert-danger custom-alert-error text-center" th:text="${mess}"></div>
+</div>
+
+<!-- Keep old success alert for backward compatibility -->
+<div class="container mt-3" th:if="${param.successReg}">
+    <div class="alert alert-success custom-alert-success text-center">Đăng ký thành công!</div>
+</div>
+
+<!-- Registration Success Modal -->
+<div class="modal fade registration-modal" id="registrationSuccessModal" tabindex="-1" role="dialog"
+     aria-labelledby="registrationModalLabel" aria-hidden="true" th:if="${registrationSuccess}">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="registrationModalLabel">
+                    <i class="fas fa-check-circle mr-2"></i>Tạo tài khoản bệnh nhân thành công!
+                </h5>
+            </div>
+            <div class="modal-body">
+                <div class="success-note">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Tài khoản của bạn đã được tạo thành công. Vui lòng lưu lại thông tin bên dưới.
+                </div>
+
+                <div class="user-info">
+                    <div class="info-row">
+                        <span class="info-label">Họ tên bệnh nhân:</span>
+                        <span class="info-value" th:text="${userFullName}">Nguyễn Trang</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">SĐT:</span>
+                        <span class="info-value" th:text="${userPhone}">0987666111</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Email:</span>
+                        <span class="info-value" th:text="${userEmail}">user@gmail.com</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Ngày sinh:</span>
+                        <span class="info-value" th:text="${userDob}">05/12/2000</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Giới tính:</span>
+                        <span class="info-value" th:text="${userGender}">Nữ</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Địa chỉ:</span>
+                        <span class="info-value" th:text="${userAddress}">Tphcm</span>
+                    </div>
+                </div>
+
+                <div class="success-note">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    <strong>Lưu ý:</strong> Bạn có thể đăng nhập vào hệ thống bằng email và mật khẩu đã đăng ký.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a th:href="@{/}" class="btn btn-primary">Quay về trang chủ</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="layout/user-layout :: layout">
+    <th:block th:fragment="pageContent">
+
+        <section class="home">
+            <div class="content">
+                <h3>Một Tâm Hồn Khỏe Mạnh Trong Một Cơ Thể Khỏe Mạnh</h3>
+                <p>Chào mừng đến với Veritas, một phòng khám y tế hàng đầu tận tâm cung cấp các dịch vụ chăm sóc sức
+                    khỏe
+                    xuất sắc cho bệnh nhân của chúng tôi. Với đội ngũ chuyên gia y tế có tay nghề cao và tận tâm, chúng
+                    tôi
+                    cam kết mang đến sự chăm sóc cá nhân hóa trong một môi trường thoải mái và chu đáo...</p>
+                
+            </div>
+            <div class="image">
+                <img th:src="@{/assets/home.png}" alt="">
+            </div>
+        </section>
+
+        <section class="icons-container">
+
+            <div class="icons">
+                <i class="fas fa-user-md"></i>
+                <h3>Đáng Tin Cậy</h3>
+                <p>đội ngũ bác sĩ</p>
+            </div>
+
+            <div class="icons">
+                <i class="fas fa-users"></i>
+                <h3>500+</h3>
+                <p>bệnh nhân hài lòng</p>
+            </div>
+
+            <div class="icons">
+                <i class="fas fa-procedures"></i>
+                <h3>Hiện Đại</h3>
+                <p>Thiết Bị và Phương Pháp</p>
+            </div>
+
+            <div class="icons">
+                <i class="fas fa-hospital"></i>
+                <h3>Không Gian Tốt</h3>
+                <p>cho bệnh nhân chờ đợi</p>
+            </div>
+
+        </section>
+
+        <section class="about">
+            <h1 class="heading"><span>Về</span> Chúng Tôi</h1>
+
+            <div class="row">
+                <div class="image">
+                    <img th:src="@{/assets/about.png}" alt="">
+                </div>
+                <div class="content">
+                    <h3>Chúng Tôi Chăm Sóc Sức Khỏe Tai Mũi Họng Của Bạn</h3>
+                    <p>Chúng tôi là Đội ngũ Veritas – gồm 3 bác sĩ chuyên khoa Tai Mũi Họng giàu kinh nghiệm và  y tá tận tâm. Tại phòng khám của chúng tôi, bạn sẽ được tiếp cận với các dịch vụ chuyên sâu như khám và điều trị các bệnh lý về tai, mũi, họng, nội soi chẩn đoán, chụp X-Quang, Siêu âm, điều trị viêm xoang, viêm họng, viêm tai giữa, và nhiều dịch vụ liên quan khác.
+Tại Veritas, chúng tôi hiểu rằng sức khỏe Tai Mũi Họng đóng vai trò quan trọng trong chất lượng cuộc sống hàng ngày. Vì vậy, chúng tôi luôn nỗ lực trở thành người bạn đồng hành đáng tin cậy trên hành trình chăm sóc sức khỏe của bạn.
+Trang web của chúng tôi là nơi bạn có thể tìm hiểu đầy đủ về phòng khám, đội ngũ chuyên môn và các dịch vụ mà chúng tôi cung cấp – giúp bạn yên tâm và chủ động trong việc bảo vệ sức khỏe của mình.
+</p>
+                    
+                </div>
+            </div>
+        </section>
+
+        <section class="review">
+            <h1 class="heading"><span>Đánh Giá</span> Của Khách Hàng</h1>
+            <div class="box-container">
+                <div class="box" th:each="review : ${reviews}">
+                    <img th:src="${review.patient.avatar != null ? review.patient.avatar : '/assets/Man.jpg'}"
+                         alt="Avatar">
+                    <h3 th:text="${review.patient.firstName + ' ' + review.patient.lastName}">Tên người dùng</h3>
+                    <div class="stars">
+                        <i class="fas fa-star" th:each="i : ${#numbers.sequence(1, review.star)}"></i>
+                        <i class="fas fa-star-half-alt" th:if="${review.star % 1 != 0}"></i>
+                    </div>
+                    <p class="text" th:text="${review.content}">Nội dung đánh giá</p>
+                </div>
+            </div>
+        </section>
+    </th:block>
+</th:block>
+<style>
+    .delete-btn {
+        background-color: transparent;
+        border: none;
+        font-size: 18px;
+        cursor: pointer;
+        margin-left: 5px;
+    }
+
+</style>
+<script>
+    function openChat() {
+        document.getElementById("chatWidget").style.display = "block";
+        document.querySelector(".chat-bubble").style.display = "none";
+    }
+
+    function closeChat() {
+        document.getElementById("chatWidget").style.display = "none";
+        document.querySelector(".chat-bubble").style.display = "block";
+    }
+</script>
+<div class="chat-widget" id="chatWidget" style="display: none;">
+    <div class="chat-header">
+        <div class="avatar"></div>
+        <div class="header-text">
+            <strong>Tư vấn Chatbot</strong><br>
+            Tôi có thể giúp gì cho bạn?
+        </div>
+        <button class="close-chat" onclick="closeChat()">×</button>
+    </div>
+    <div class="chat-body" id="chats">
+        <div class="faq-questions">
+            <p><strong>Câu hỏi thường gặp:</strong></p>
+            <button class="faq-btn" onclick="sendFAQ('Khung giờ làm việc như nào?')">Khung giờ làm việc như nào?
+            </button>
+            <button class="faq-btn" onclick="sendFAQ('Địa chỉ bệnh viện ở đâu?')">Địa chỉ bệnh viện ở đâu?</button>
+            <button class="faq-btn" onclick="sendFAQ('Có thể đặt hẹn khám trước không?')">Có thể đặt hẹn khám trước
+                không?
+            </button>
+        </div>
+
+        <div class="message time">21:29</div>
+    </div>
+    <div class="chat-input">
+        <input type="text" id="myMessage" placeholder="Nhập tin nhắn..."
+               onkeydown="if(event.key === 'Enter') sendMessage()">
+        <button class="send-btn" onclick="sendMessage()">📨</button>
+        <button class="delete-btn" onclick="deleteLastChat()">🗑️</button>
+    </div>
+</div>
+
+<div class="chat-bubble" onclick="openChat()">
+    <img src="https://cdn-icons-png.flaticon.com/512/1827/1827392.png" alt="Chat Icon">
+    <span>Cần hỗ trợ?<br>Chat ngay!</span>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://kit.fontawesome.com/cb8535f973.js" crossorigin="anonymous"></script>
+<script th:src="@{/js/script.js}"></script>
+<script>
+    document.getElementById("myMessage").addEventListener("input", function () {
+        let maxLength = 500;
+        if (this.value.length > maxLength) {
+            this.value = this.value.slice(0, maxLength);
+        }
+    });
+
+    function deleteLastChat() {
+        let chats = $("#chats").children();
+
+        let userMsgIndex = -1;
+        let botMsgIndex = -1;
+
+        for (let i = chats.length - 1; i >= 0; i--) {
+            if (userMsgIndex === -1 && $(chats[i]).hasClass("outgoing-chats")) {
+                userMsgIndex = i;
+            } else if (botMsgIndex === -1 && $(chats[i]).hasClass("received-chats")) {
+                botMsgIndex = i;
+            }
+            if (userMsgIndex !== -1 && botMsgIndex !== -1) break;
+        }
+
+        if (botMsgIndex !== -1) chats[botMsgIndex].remove();
+        if (userMsgIndex !== -1) chats[userMsgIndex].remove();
+
+        scrollToBottom();
+    }
+
+    $(document).ready(function () {
+        let initialMessage = "Tôi là Chatbot AI, có thể giúp gì cho bạn?";
+        $("#chats").append(`
+      <div class="received-chats">
+        <div class="received-msg">
+          <div class="received-msg-inbox">
+            <p class="multi-msg">${initialMessage}</p>
+            <span class="time">${getCurrentTime()}</span>
+          </div>
+        </div>
+      </div>`);
+        scrollToBottom();
+    });
+
+
+    function getCurrentTime() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        return `${hours}:${minutes}`;
+    }
+
+    function sendMessage() {
+        let message = $("#myMessage").val();
+        if (!message.trim()) return;
+
+        $("#chats").append(`
+      <div class="outgoing-chats">
+        <div class="outgoing-msg" >
+          <p class="multi-msg" style="color: white !important;">${message}</p>
+          <span class="time">${getCurrentTime()}</span>
+        </div>
+      </div>`);
+        $("#myMessage").val('');
+        scrollToBottom();
+
+        $.ajax({
+            type: "POST",
+            contentType: "application/json",
+            url: "http://localhost:8080/generate_response",
+            data: JSON.stringify({message, userId: 0}),
+            dataType: 'json',
+            success: function (response) {
+                $("#chats").append(`
+          <div class="received-chats">
+            <div class="received-msg">
+              <div class="received-msg-inbox">
+                <p class="multi-msg">${response.message}</p>
+                <span class="time">${getCurrentTime()}</span>
+              </div>
+            </div>
+          </div>`);
+                scrollToBottom();
+            },
+            error: function (e) {
+                console.error("Lỗi khi gửi:", e);
+            }
+        });
+    }
+
+    function sendFAQ(message) {
+        $("#myMessage").val(message);
+        sendMessage();
+    }
+
+    function scrollToBottom() {
+        const chatBody = document.getElementById('chats');
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    $("#myMessage").on("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>
